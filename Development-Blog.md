@@ -2,7 +2,8 @@
 
 ## June 13, 2017 Initial Status Report
 
-This project is to implement the [Vulkan API](https://www.khronos.org/vulkan/) by using software rendering powered by [LLVM](http://llvm.org/).
+This project is to implement the [Vulkan API](https://www.khronos.org/vulkan/) by using software rendering powered by [LLVM](http://llvm.org/).  
+[GSOC 2017 Project Proposal - Software Renderer for Vulkan](https://github.com/programmerjake/vulkan-cpu/blob/master/docs/GSOC%202017%20Project%20Proposal%20-%20Software%20Renderer%20for%20Vulkan.pdf)
 
 ### Licensing
 I am licensing all of the non-test code under the [MIT license](https://opensource.org/licenses/MIT). Some of the test code (everything in the [compile-performance-test](https://github.com/programmerjake/vulkan-cpu/tree/compile-performance-test) branch) is [licensed](https://github.com/programmerjake/vulkan-cpu/blob/compile-performance-test/COPYING) under the [GPL license](https://www.gnu.org/licenses/gpl.html) because it uses code from [SuperTuxKart](https://supertuxkart.net/Main_Page).
