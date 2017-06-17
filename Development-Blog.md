@@ -1,5 +1,61 @@
 # Vulkan-CPU Development Blog
 
+## June 16, 2017 Generating spirv.h
+
+I've mostly finished implementing the code to generate `spirv.h`, so I thought I'd write a little about what exactly gets generated.
+
+### Background
+
+I'm writing a utility program ([`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser)) that generates a SPIR-V parser from JSON descriptions of SPIR-V's grammar. This will reduce the amount of effort needed to implement future versions of SPIR-V because I will only need to implement the code that converts from the SPIR-V AST to LLVM-IR instead of having to repeat all of the SPIR-V parser code every time.
+
+`generate_spirv_parser` will generate `spirv/spirv.h`, `spirv/parser.h`, and `spirv/parser.cpp` files from `spirv.core.grammar.json`. I have not decided how to handle `extinst.*.grammar.json` yet.
+
+### spirv.h
+
+`spirv.h` contains the types and enums for the SPIR-V AST. It is generated from `spirv.core.grammar.json`.
+
+It contains:
+
+- `Word`: a `std::uint32_t`, a SPIR-V shader is an array of `Word`s
+- `magic_number`: the magic number that begins every SPIR-V shader.
+- version information: the version of the SPIR-V spec. If I need to have multiple versions of the SPIR-V spec simultaneously compiled together, I'll put each version in a separate namespace.
+- `Extension` and `Capability` enums: for representing which extensions and/or capabilities are enabled by a particular shader.
+- `enum_traits<T>` for non-bit-mask enums: code reflection for enums. Used by `util::Enum_set`.
+- `get_enumerant_name`: get the name for enum values.
+- `get_directly_required_capability_set`: returns the set of required capabilities listed in the JSON source for each enum value.
+- `get_directly_required_extension_set`: likewise for extensions.
+- `Op` enum: enum for SPIR-V instructions.
+- <code>struct Op\*</code>: AST node for each instruction.  
+Members:
+    - `get_opcode()`: returns the `Op` enumerant that corresponds to this instruction, for use in `template` code.
+    - default constructor
+    - member variable for each operand of this particular instruction
+    - constructor that takes a parameter for each member variable
+
+#### Example generated code:
+
+`OpName` assigns a name to a particular variable (`target`) for debugging purposes.
+
+    struct OpName
+    {
+        static constexpr Op get_opcode() noexcept
+        {
+            return Op::OpName;
+        }
+        IdRef target;
+        LiteralString name;
+        OpName()
+            : target(),
+              name()
+        {
+        }
+        OpName(IdRef target, LiteralString name)
+            : target(std::move(target)),
+              name(std::move(name))
+        {
+        }
+    };
+
 ## June 13, 2017 Initial Status Report
 
 This project is to implement the [Vulkan API](https://www.khronos.org/vulkan/) by using software rendering powered by [LLVM](http://llvm.org/).  
@@ -27,4 +83,3 @@ The code I've completed so far:
 
 Code I'm still working on:
 - [`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser) - utility program that will create the SPIR-V parser and associated headers from the JSON descriptions of SPIR-V's grammar (in [src/khronos-spirv](https://github.com/programmerjake/vulkan-cpu/tree/master/src/khronos-spirv), copied from [Khronos's SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers/tree/63e1062a194750b354d48be8c16750d7a4d0dc4e/include/spirv/1.2)).
-
