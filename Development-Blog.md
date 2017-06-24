@@ -1,4 +1,4 @@
-#Vulkan - CPU Development Blog
+# Vulkan - CPU Development Blog
 
 ## June 23, 2017 Status Update
 
@@ -67,18 +67,18 @@ Members:
 
     struct OpName
     {
-    static constexpr Op get_opcode() noexcept
-    {
-        return Op::OpName;
-    }
-    IdRef target;
-    LiteralString name;
-    OpName() : target(), name()
-    {
-    }
-    OpName(IdRef target, LiteralString name) : target(std::move(target)), name(std::move(name))
-    {
-    }
+        static constexpr Op get_opcode() noexcept
+        {
+            return Op::OpName;
+        }
+        IdRef target;
+        LiteralString name;
+        OpName() : target(), name()
+        {
+        }
+        OpName(IdRef target, LiteralString name) : target(std::move(target)), name(std::move(name))
+        {
+        }
     };
 
 ## June 13, 2017 Initial Status Report
