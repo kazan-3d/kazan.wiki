@@ -1,4 +1,33 @@
-# Vulkan-CPU Development Blog
+#Vulkan - CPU Development Blog
+
+## June 23, 2017 Status Update
+
+I've mostly finished [`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser). The generated parsers can currently parse most SPIR-V shaders (missing support for 64-bit `LiteralInteger`). I have two things left to do before it's completely finished:
+
+- Refactor the AST to represent multiple JSON input files. This is necessary to also generate the parsers for the GLSL and OpenCL instruction set extensions.
+- I need to change my code to implement [64-bit `LiteralInteger`s as needed in `OpSwitch`](https://github.com/KhronosGroup/SPIRV-Headers/issues/38#issuecomment-310430147).
+
+I've added more utility code:
+
+- [`util::Constexpr_array`](https://github.com/programmerjake/vulkan-cpu/blob/master/src/util/constexpr_array.h): version of `std::array` that is completely `constexpr`
+- [`util::Enum_set`](https://github.com/programmerjake/vulkan-cpu/blob/master/src/util/enum.h): `std::set<Enum>` equivalent, where `Enum` is an enumeration, implemented over a `util::bitset`, requires using the `vulkan_cpu_util_generate_enum_traits` macro:
+
+      enum My_enum
+      {
+          Value1 = 123, Value2 = 456, Value3 = 789
+      };
+
+      vulkan_cpu_util_generate_enum_traits(My_enum,
+          My_enum::Value1,
+          My_enum::Value2,
+          My_enum::Value3);
+- [`util::string_view`](https://github.com/programmerjake/vulkan-cpu/blob/master/src/util/string_view.h): implementation of C++17 `std::string_view`
+
+I've made several bug reports for assorted projects:
+
+- Intel Vulkan Driver: [SPIR-V OpSwitch with int64 not supported even though shaderInt64 is true](https://bugs.freedesktop.org/show_bug.cgi?id=101560)
+- KDE's KDevelop: [AppRun script missing quotes](https://bugs.kde.org/show_bug.cgi?id=381555)
+- Khronos's SPIRV-Headers: [Inconsistent documentation for LiteralInteger](https://github.com/KhronosGroup/SPIRV-Headers/issues/38) - turns out to actually be a documentation bug in [`SPIRV-Tools`](https://github.com/KhronosGroup/SPIRV-Tools), haven't reported it there yet.
 
 ## June 16, 2017 Generating spirv.h
 
@@ -38,22 +67,18 @@ Members:
 
     struct OpName
     {
-        static constexpr Op get_opcode() noexcept
-        {
-            return Op::OpName;
-        }
-        IdRef target;
-        LiteralString name;
-        OpName()
-            : target(),
-              name()
-        {
-        }
-        OpName(IdRef target, LiteralString name)
-            : target(std::move(target)),
-              name(std::move(name))
-        {
-        }
+    static constexpr Op get_opcode() noexcept
+    {
+        return Op::OpName;
+    }
+    IdRef target;
+    LiteralString name;
+    OpName() : target(), name()
+    {
+    }
+    OpName(IdRef target, LiteralString name) : target(std::move(target)), name(std::move(name))
+    {
+    }
     };
 
 ## June 13, 2017 Initial Status Report
