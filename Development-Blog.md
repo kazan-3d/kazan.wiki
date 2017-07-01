@@ -1,5 +1,37 @@
 # Vulkan - CPU Development Blog
 
+## June 30, 2017 Status Update
+
+I didn't get much done this week partially because I've been fixing my car.
+
+I'm still working on finishing off [`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser), I'm rewriting it so it's easier to modify, more understandable, and so the output has a consistent code style with the rest of the project.
+
+I've added more utility code:
+
+- [`text.h`](https://github.com/programmerjake/vulkan-cpu/blob/master/src/util/text.h): text encoding/decoding for `char` (UTF-8), `char16_t` (UTF-16), `char32_t` (UTF-32), and `wchar_t` (automatically picks between UTF-16 and UTF-32). Basic encoding/decoding is completely `constexpr`. Also has a handy `string_cast` function template that converts to a chosen string type.  
+Example:  
+`string_cast<std::u16string>(s)` converts `s` to UTF-16, where `s` is a `basic_string_view`.
+
+- [`util::filesystem`](https://github.com/programmerjake/vulkan-cpu/blob/master/src/util/filesystem.h): partial implementation of C++17's [`std::filesystem`](http://en.cppreference.com/w/cpp/filesystem) (as of 2017-07-30, cppreference.com is not completely up-to-date)
+    - follows [N4659](http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2017/n4659.pdf), the latest working draft for C++17 (as of 2017-07-30), so, paths ending in a slash have a last element of `""`, rather than `"."`.
+    - has a handy `filesystem::basic_path` template (non-standard) so you can manipulate Windows paths on Unix, and vice versa.
+    - complete on Windows and Linux:
+        - `filesystem::path` except for constructors that take a `std::locale`. Uses UTF-8 for narrow strings. Defined as a `typedef` of `filesystem::basic_path`. Implements the (not required by standard, see N4659 section 30.10.8.5.2) requirement of forward iterators that, for two equal iterators `a` and `b`, either `a` and `b` are non-dereferenceable or `*a` and `*b` are references bound to the same object (see N4659 section 27.2.5.6).
+        - `filesystem::u8path`
+        - `filesystem::is_*` except for `is_empty`: implemented in terms of `status` and `symlink_status`
+        - `filesystem::filesystem_error`
+        - `filesystem::file_time_type`: based on `clock_gettime` on Linux, and `GetSystemTimeAsFileTime` on Windows.
+    - complete only on Linux:
+        - `filesystem::directory_entry`
+        - `filesystem::directory_iterator`
+        - `filesystem::file_size`
+        - `filesystem::hard_link_count`
+        - `filesystem::last_write_time`
+        - `filesystem::status`
+        - `filesystem::symlink_status`
+    - functions that are implemented on Linux but not Windows will `#error` when compiled on Windows, so it's not currently usable there.
+    - During GSOC, I probably won't finish anything other than the Windows implementation for functions that are currently implemented on Linux because I wrote this because I needed path manipulation and directory iteration.
+
 ## June 23, 2017 Status Update
 
 I've mostly finished [`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser). The generated parsers can currently parse most SPIR-V shaders (missing support for 64-bit `LiteralInteger`). I have two things left to do before it's completely finished:
