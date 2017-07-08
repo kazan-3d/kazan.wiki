@@ -1,5 +1,23 @@
 # Vulkan - CPU Development Blog
 
+## July 7, 2017 Status Update
+
+Writing [`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser) is taking more time than I anticipated, it's rather complex for an IR parser as you have to do some global code analysis to determine if you read some integers as 32 or 64-bit, and the JSON description of the grammar doesn't state how to determine that, so I'm having to read through the spec to determine that part separately for each instruction. I may just change it to not generate the parser for the instructions that I haven't told it how to determine the integer sizes. That way, I can use less time to implement the core instructions, and leave things like OpenCL-specific operations till later.
+
+I've decided, with some input from my mentor, to rearrange the order in which I will work on the different parts of this project: I will delay the implementation of the control-barrier lowering pass till later, and work on writing the rasterizer right after the SPIR-V to LLVM IR translator.
+
+I've implemented [`spirv::Literal_string`](https://github.com/programmerjake/vulkan-cpu/blob/refactor_generator/src/spirv/literal_string.h) as a `std::string_view`-like class so I can represent SPIR-V strings without having to allocate memory to store them in a `std::string`.
+
+I'm currently working in the [refactor_generator](https://github.com/programmerjake/vulkan-cpu/tree/refactor_generator) branch, so I can easily use the old code if my rewriting doesn't work.
+
+I've added more utility code:
+
+- [`util::Enum_map<K, V>`](https://github.com/programmerjake/vulkan-cpu/blob/refactor_generator/src/util/enum.h): `std::map` equivalent designed for using an enum as the key. Implemented using an array of a `union` containing a `std::pair<const K, V>` to hold the values and a `util::bitset` to hold a bit for each array entry to denote if that entry holds a value.
+
+- [util/endian.h](https://github.com/programmerjake/vulkan-cpu/blob/refactor_generator/src/util/endian.h): detects endian using CMake.
+
+I've also fixed several bugs in `util::variant`, `util::Enum_set`, and `util::filesystem::path`.
+
 ## June 30, 2017 Status Update
 
 I didn't get much done this week partially because I've been fixing my car.
