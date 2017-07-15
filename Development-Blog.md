@@ -1,5 +1,23 @@
 # Vulkan - CPU Development Blog
 
+## July 14, 2017 Status Update
+
+I've finished [`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser) and am now working on the `master` branch again. It turns out that there are only about 20 instructions where I need to determine the integer sizes, so that took a whole lot less time than anticipated.
+
+I'm now working on the LLVM IR generating code.
+
+I came up with an idea for fast approximate normalization that I need for converting edge-equations from floating-point to 32-bit integers and not overflowing or underflowing the integers. I represent the edge equations in the form `a * x + b * y + c >= 0`, where `x` and `y` are in pixels, and `a`, `b`, and `c` are 32-bit integers so I can use associative arithmetic (floating-point arithmetic is [not associative due to roundoff error](http://docs.oracle.com/cd/E19957-01/806-3568/ncg_goldberg.html)). After calculating the edge-equations in floating-point form, I calculate a normalization factor by exploiting the [IEEE-754 32-bit floating-point format](https://en.wikipedia.org/wiki/Single-precision_floating-point_format#IEEE_754_single-precision_binary_floating-point_format:_binary32):
+
+<table style="border-collapse: collapse">
+<tr><th colspan="3" style="text-align: center">IEEE-754 32-bit format</td></tr>
+<tr><td>Sign</td><td>Exponent</td><td>Mantissa</td></tr>
+<tr><td>1 bit</td><td>8 bits</td><td>23 bits</td></tr>
+</table>
+
+The normalization method I came up with is to interpret the input floating-point number as an integer, subtract the exponent I want to end up with from the exponent field, use a bitwise and operation to mask off the sign and mantissa, reinterpret the result as a floating-point number again, then finally multiple the resulting floating-point by all of the values I want to normalize.
+
+See [getApproximateNormalizationFactor](https://github.com/programmerjake/tiled-renderer/blob/47e09f5d711803b8e899c3669fbeae3e62c9e32c/value_list.h#L1027) for the details.
+
 ## July 7, 2017 Status Update
 
 Writing [`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser) is taking more time than I anticipated, it's rather complex for an IR parser as you have to do some global code analysis to determine if you read some integers as 32 or 64-bit, and the JSON description of the grammar doesn't state how to determine that, so I'm having to read through the spec to determine that part separately for each instruction. I may just change it to not generate the parser for the instructions that I haven't told it how to determine the integer sizes. That way, I can use less time to implement the core instructions, and leave things like OpenCL-specific operations till later.
