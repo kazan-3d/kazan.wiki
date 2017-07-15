@@ -14,7 +14,7 @@ I came up with an idea for fast approximate normalization that I need for conver
 <tr><td>1 bit</td><td>8 bits</td><td>23 bits</td></tr>
 </table>
 
-The normalization method I came up with is to interpret the input floating-point number as an integer, subtract the exponent I want to end up with from the exponent field, use a bitwise and operation to mask off the sign and mantissa, reinterpret the result as a floating-point number again, then finally multiple the resulting floating-point by all of the values I want to normalize.
+The normalization method I came up with is to interpret the input floating-point number as an integer, subtract the exponent I want to end up with from the exponent field, use a bitwise-and operation to mask off the sign and mantissa, reinterpret the result as a floating-point number again, then finally multiply the resulting floating-point by all of the values I want to normalize.
 
 See [getApproximateNormalizationFactor](https://github.com/programmerjake/tiled-renderer/blob/47e09f5d711803b8e899c3669fbeae3e62c9e32c/value_list.h#L1027) for the details.
 
