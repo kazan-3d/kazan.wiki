@@ -1,5 +1,25 @@
 # Vulkan - CPU Development Blog
 
+## July 21, 2017 Status Update
+
+I'm still working on the LLVM IR generating code.
+
+I discovered that, when building with CMake and LLVM 3.8 installed from the Ubuntu Xenial packages, LLVM is statically linked to my program and it doesn't have any debug info for the statically-linked LLVM libraries. This is annoying when trying to debug a SIGSEGV in llvm due to bad pointers I passed in, I was hoping to view the stack frame of the LLVM function I called to see what variables were messed up, but, without the debug info available, that didn't go well.
+
+The SPIR-V capabilities that I am initially implementing are:
+* Matrix
+* Shader
+* InputAttachment
+* Sampled1D
+* Image1D
+* SampledBuffer
+* ImageBuffer
+* ImageQuery
+* DerivativeControl
+* Int64
+
+All but Int64 are required for any conforming Vulkan implementation. I'm implementing Int64 because it's really simple to add and because I want to ensure I don't run into the [mis-parsed OpSwitch bug that I found in Mesa](https://bugs.freedesktop.org/show_bug.cgi?id=101560).
+
 ## July 14, 2017 Status Update
 
 I've finished [`generate_spirv_parser`](https://github.com/programmerjake/vulkan-cpu/tree/master/src/generate_spirv_parser) and am now working on the `master` branch again. It turns out that there are only about 20 instructions where I need to determine the integer sizes, so that took a whole lot less time than anticipated.
