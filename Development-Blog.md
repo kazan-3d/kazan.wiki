@@ -1,5 +1,20 @@
 # Vulkan - CPU Development Blog
 
+## August 4, 2017 Status Update
+
+I've implemented generating x86 machine code using [LLVM's Orc JIT](http://llvm.org/doxygen/OrcBindings_8h.html).
+
+Because the C bindings for Orc are not yet stable, I've centralized all of the interface code, to make it easier to add implementations for different revisions of the Orc C bindings. I've currently implemented bindings for the following SVN trunk revisions:
+- 251482 -- initial revision containing C bindings for Orc.
+- 306182 -- bindings changed to use shared module handles.
+- 307350 -- added error code return value to `LLVMOrcAddEagerlyCompiledIR`
+
+The other revisions modifying `OrcBindings.h` either were reverted a few revisions later because they introduced regressions or didn't affect the APIs that I'm using.
+
+I need to implement some method of determining which revision to use from CMake, so, for now, I have the revision set to 251482 because that's the version in LLVM 4.0.1. The revision is set in [`src/llvm_wrapper/llvm_wrapper.h`](https://github.com/programmerjake/vulkan-cpu/blob/19c717fe2bc7e429eab5ec0ef678fe521002e5a4/src/llvm_wrapper/llvm_wrapper.h#L384).
+
+I'm currently working on implementing the code needed to call the generated machine code functions.
+
 ## July 28, 2017 Status Update
 
 I've completed enough of the SPIR-V to LLVM IR translator that I can translate a simple shader to LLVM IR. I'm almost to the point where it generates x86 machine code.
