@@ -1,5 +1,15 @@
 # Vulkan - CPU Development Blog
 
+## September 1, 2017 Status Update
+
+This is my first blog post after Google Summer of Code.
+
+I've implemented vertex shader inputs. I changed the demo code to load the rendered object from a Wavefront .obj file instead of having it hard-coded into the vertex shader.
+
+Here's the output image:
+
+![output.png](output-2017-09-01.png)
+
 ## August 18, 2017 Status Update
 
 I've finally got vertex shaders working:
