@@ -10,6 +10,11 @@ Here's the output image:
 
 ![output.png](output-2017-09-01.png)
 
+## End of GSOC 2017
+
+My final blog post is in the form of an email to the mesa-dev mailing list:
+[[Mesa-dev] Vulkan on CPU Google Summer of Code project](https://lists.freedesktop.org/archives/mesa-dev/2017-August/167942.html)
+
 ## August 18, 2017 Status Update
 
 I've finally got vertex shaders working:
