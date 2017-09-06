@@ -1,4 +1,14 @@
-# Vulkan - CPU Development Blog
+# Kazan Development Blog
+
+## Project moved and renamed to Kazan
+
+The new website is [kazan-3d.org](http://kazan-3d.org), which currently redirects to the new source repository: [github.com/kazan-3d/kazan](https://github.com/kazan-3d/kazan).
+
+I renamed this project because vulkan-cpu (the old project name) infringes the Vulkan trademark.
+
+The name Kazan means "Volcano" in Japanese.
+
+I've moved the source code and wiki to the new source repository.
 
 ## September 1, 2017 Status Update
 
